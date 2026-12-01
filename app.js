@@ -318,11 +318,32 @@ function renderPlan() {
     const gsd = (curWeek - 1) * 6 + d + 1;
     const range = dayRange(gsd, plan.perDay);
     const b = document.createElement('b'); b.textContent = 'اليوم ' + (d + 1); card.appendChild(b);
-    const s = document.createElement('span');
-    s.className = 'dsent';
-    if (range) s.innerHTML = '📝 الجمل ' + range[0] + ' لـ ' + range[1] + ' <small>(' + (range[1] - range[0] + 1) + ' جملة)</small>';
-    else s.textContent = '📝 مراجعة عامة — خلصت الجمل';
-    card.appendChild(s);
+    if (range) {
+      const det = document.createElement('details');
+      det.className = 'dsents';
+      const sm = document.createElement('summary');
+      sm.className = 'dsent';
+      sm.innerHTML = '📝 الجمل ' + range[0] + ' لـ ' + range[1] + ' <small>(' + (range[1] - range[0] + 1) + ' جملة) - دوس هنا</small>';
+      det.appendChild(sm);
+      let sBuilt = false;
+      det.addEventListener('toggle', () => {
+        if (det.open && !sBuilt) {
+          sBuilt = true;
+          const box = document.createElement('div');
+          box.className = 'unit';
+          const frag = document.createDocumentFragment();
+          for (let i = range[0] - 1; i < range[1]; i++) frag.appendChild(sentenceRow(i));
+          box.appendChild(frag);
+          det.appendChild(box);
+        }
+      });
+      card.appendChild(det);
+    } else {
+      const s = document.createElement('span');
+      s.className = 'dsent';
+      s.textContent = '📝 مراجعة عامة — خلصت الجمل';
+      card.appendChild(s);
+    }
     topicsThisWeek.filter(ti => plan.topicDay.get(ti) === d + 1).forEach(ti => {
       const det = document.createElement('details');
       det.className = 'dgram';

@@ -107,3 +107,7 @@ body {
 .quiz ul { margin: 4px 0 0; padding-inline-start: 18px; }
 
 .closing { margin-top: 30px; font-size: 13px; color: #8a8385; text-align: center; }
+.dsents summary { cursor: pointer; list-style: none; }
+.dsents summary::after { content: ' ▾'; }
+.dsents[open] summary::after { content: ' ▴'; }
+.dsents .unit { margin-top: 8px; }
