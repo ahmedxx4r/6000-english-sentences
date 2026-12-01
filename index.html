@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كتاب الـ 6000 جملة إنجليزية</title>
+<meta name="description" content="6000 جملة إنجليزية بالصوت والترجمة + الجرامر + خطة على قد وقتك. اسمع كل جملة، وقولها بنفسك والموقع يصححلك.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+  <header class="hero-head">
+    <h1>كتاب الـ 6000 جملة إنجليزية</h1>
+    <p class="fact">6000 جملة بالصوت والترجمة + الجرامر + خطة على قد وقتك</p>
+    <p class="intro">اختار المدة اللي تناسبك والموقع يقسّم عليها الجمل والقواعد يوم بيوم. اسمع كل جملة، وقولها بنفسك والموقع يصححلك.</p>
+  </header>
+  <img class="hero" src="hero.jpg" alt="رسمة ملونة لشخص بيتعلم إنجليزي">
+  <section class="callout">
+    <h2>إزاي تستخدم الكتاب</h2>
+    <ul>
+      <li>اختار مدتك (3 أو 6 أو 9 أو 12 شهر أو عدد مخصص) والخطة هتتقسم لوحدها: الجمل على الأيام والقواعد على الأسابيع.</li>
+      <li>الأسبوع 6 أيام مذاكرة ويوم راحة.</li>
+      <li>دوس ▶ تسمع الجملة، ودوس 🎤 وقولها بنفسك وهيقولك صح أو غلط والسبب.</li>
+      <li>دوس على أي سطر علشان تعلّمه "خلصت"، وتقدّمك بيتحفظ على جهازك.</li>
+      <li>الصوت والتصحيح بيشتغلوا أحسن على متصفح كروم، ومحتاجين نت.</li>
+    </ul>
+  </section>
+
+  <section class="plan" id="plan">
+    <img class="planimg" src="plan-calendar.jpg" alt="رسمة تقويم ملونة">
+    <p class="pltitle">عايز تخلص المنهج في قد إيه؟ اختار والموقع يقسّمهولك</p>
+    <div class="chips" id="chips"></div>
+    <div class="plsum" id="plsum"></div>
+    <div class="weeknav">
+      <button type="button" class="wnav" id="wprev">‹ السابق</button>
+      <select id="wsel" aria-label="اختار الأسبوع"></select>
+      <button type="button" class="wnav" id="wnext">التالي ›</button>
+    </div>
+    <div class="days" id="days"></div>
+    <div class="rate">
+      <label>سرعة الصوت:
+        <select id="rate">
+          <option value="0.75">بطيء</option>
+          <option value="1" selected>عادي</option>
+          <option value="1.3">سريع</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <div class="controls">
+    <input type="search" id="search" placeholder="🔍 دوّر على جملة بالإنجليزي أو بالعربي..." aria-label="بحث في الجمل">
+    <div class="row2"><span class="prog" id="prog"></span></div>
+  </div>
+  <div id="results"></div>
+
+  <h2 class="section-title">الجزء الأول: 6000 جملة من السهل للصعب</h2>
+  <div id="units"></div>
+
+  <h2 class="section-title">الجزء التاني: الجرامر في 52 موضوع (ساعة لكل موضوع)</h2>
+  <img class="secimg" src="grammar.jpg" alt="رسمة كراسة وقلم ملونة">
+  <div id="grammar"></div>
+
+  <footer class="closing">الجمل من قاعدة Tatoeba المفتوحة (CC-BY)، مفلترة ومرتبة من الأسهل للأصعب.</footer>
+</div>
+<script src="data-sentences.js"></script>
+<script src="data-grammar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
