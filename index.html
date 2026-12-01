@@ -7,17 +7,23 @@
 <meta name="description" content="6000 جملة إنجليزية بالصوت والترجمة + الجرامر + خطة على قد وقتك. اسمع كل جملة، وقولها بنفسك والموقع يصححلك.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="page">
+
+  <!-- Header -->
   <header class="hero-head">
+    <div class="badge">تعلم · خطط · انطق</div>
     <h1>كتاب الـ 6000 جملة إنجليزية</h1>
-    <p class="fact">6000 جملة بالصوت والترجمة + الجرامر + خطة على قد وقتك</p>
+    <p class="fact">6000 جملة بالصوت والترجمة · 52 موضوع جرامر · خطة على قد وقتك</p>
     <p class="intro">اختار المدة اللي تناسبك والموقع يقسّم عليها الجمل والقواعد يوم بيوم. اسمع كل جملة، وقولها بنفسك والموقع يصححلك.</p>
   </header>
-  <img class="hero" src="hero.jpg" alt="رسمة ملونة لشخص بيتعلم إنجليزي">
+
+  <img class="hero" src="hero.jpg" alt="رسمة لشخص بيتعلم إنجليزي" loading="eager">
+
+  <!-- How to use -->
   <section class="callout">
     <h2>إزاي تستخدم الكتاب</h2>
     <ul>
@@ -29,8 +35,9 @@
     </ul>
   </section>
 
+  <!-- Study Plan -->
   <section class="plan" id="plan">
-    <img class="planimg" src="plan-calendar.jpg" alt="رسمة تقويم ملونة">
+    <img class="planimg" src="plan-calendar.jpg" alt="تقويم المذاكرة" loading="lazy">
     <p class="pltitle">عايز تخلص المنهج في قد إيه؟ اختار والموقع يقسّمهولك</p>
     <div class="chips" id="chips"></div>
     <div class="plsum" id="plsum"></div>
@@ -51,21 +58,27 @@
     </div>
   </section>
 
+  <!-- Search + Progress -->
   <div class="controls">
-    <input type="search" id="search" placeholder="🔍 دوّر على جملة بالإنجليزي أو بالعربي..." aria-label="بحث في الجمل">
+    <input type="search" id="search" placeholder="ابحث عن جملة بالإنجليزي أو بالعربي..." aria-label="بحث في الجمل">
     <div class="row2"><span class="prog" id="prog"></span></div>
   </div>
   <div id="results"></div>
 
-  <h2 class="section-title">الجزء الأول: 6000 جملة من السهل للصعب</h2>
+  <!-- Sentences -->
+  <h2 class="section-title">الجزء الأول · 6000 جملة من السهل للصعب</h2>
   <div id="units"></div>
 
-  <h2 class="section-title">الجزء التاني: الجرامر في 52 موضوع (ساعة لكل موضوع)</h2>
-  <img class="secimg" src="grammar.jpg" alt="رسمة كراسة وقلم ملونة">
+  <!-- Grammar -->
+  <h2 class="section-title">الجزء التاني · الجرامر في 52 موضوع</h2>
+  <img class="secimg" src="grammar.jpg" alt="كراسة جرامر" loading="lazy">
   <div id="grammar"></div>
 
-  <footer class="closing">الجمل من قاعدة Tatoeba المفتوحة (CC-BY)، مفلترة ومرتبة من الأسهل للأصعب.</footer>
+  <footer class="closing">
+    الجمل من قاعدة <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> المفتوحة (CC-BY)، مفلترة ومرتبة من الأسهل للأصعب.
+  </footer>
 </div>
+
 <script src="data-sentences.js"></script>
 <script src="data-grammar.js"></script>
 <script src="app.js"></script>
