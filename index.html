@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>كتاب الـ 6000 جملة إنجليزية</title>
 <meta name="description" content="6000 جملة إنجليزية بالصوت والترجمة + الجرامر + خطة على قد وقتك. اسمع كل جملة، وقولها بنفسك والموقع يصححلك.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,44 +11,49 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="page">
 
-  <!-- Header -->
-  <header class="hero-head">
-    <div class="badge">تعلم · خطط · انطق</div>
-    <h1>كتاب الـ 6000 جملة إنجليزية</h1>
-    <p class="fact">6000 جملة بالصوت والترجمة · 52 موضوع جرامر · خطة على قد وقتك</p>
-    <p class="intro">اختار المدة اللي تناسبك والموقع يقسّم عليها الجمل والقواعد يوم بيوم. اسمع كل جملة، وقولها بنفسك والموقع يصححلك.</p>
-  </header>
-
-  <img class="hero" src="hero.jpg" alt="رسمة لشخص بيتعلم إنجليزي" loading="eager">
-
-  <!-- How to use -->
-  <section class="callout">
-    <h2>إزاي تستخدم الكتاب</h2>
-    <ul>
-      <li>اختار مدتك (3 أو 6 أو 9 أو 12 شهر أو عدد مخصص) والخطة هتتقسم لوحدها: الجمل على الأيام والقواعد على الأسابيع.</li>
-      <li>الأسبوع 6 أيام مذاكرة ويوم راحة.</li>
-      <li>دوس ▶ تسمع الجملة، ودوس 🎤 وقولها بنفسك وهيقولك صح أو غلط والسبب.</li>
-      <li>دوس على أي سطر علشان تعلّمه "خلصت"، وتقدّمك بيتحفظ على جهازك.</li>
-      <li>الصوت والتصحيح بيشتغلوا أحسن على متصفح كروم، ومحتاجين نت.</li>
-    </ul>
-  </section>
-
-  <!-- Study Plan -->
-  <section class="plan" id="plan">
-    <img class="planimg" src="plan-calendar.jpg" alt="تقويم المذاكرة" loading="lazy">
-    <p class="pltitle">عايز تخلص المنهج في قد إيه؟ اختار والموقع يقسّمهولك</p>
-    <div class="chips" id="chips"></div>
-    <div class="plsum" id="plsum"></div>
-    <div class="weeknav">
-      <button type="button" class="wnav" id="wprev">‹ السابق</button>
-      <select id="wsel" aria-label="اختار الأسبوع"></select>
-      <button type="button" class="wnav" id="wnext">التالي ›</button>
+<!-- Top bar -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">٦</span>
+      <div>
+        <div class="brand-name">كتاب الـ 6000 جملة</div>
+        <div class="brand-sub">إنجليزي · خطة · نطق</div>
+      </div>
     </div>
+    <div class="top-stats">
+      <div class="stat" id="prog">—</div>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+
+  <!-- VIEW: Plan -->
+  <section class="view view-plan is-active" id="view-plan" data-view="plan">
+
+    <div class="view-head">
+      <h1>خطتك</h1>
+      <p class="view-desc">اختار المدة والموقع يقسّم الجمل والقواعد يوم بيوم. أسبوع = 6 أيام مذاكرة + يوم راحة.</p>
+    </div>
+
+    <div class="plan-setup card">
+      <div class="card-label">المدة</div>
+      <div class="chips" id="chips"></div>
+      <div class="plsum" id="plsum"></div>
+    </div>
+
+    <div class="week-bar card">
+      <button type="button" class="wnav" id="wprev" aria-label="الأسبوع السابق">‹</button>
+      <select id="wsel" aria-label="اختار الأسبوع"></select>
+      <button type="button" class="wnav" id="wnext" aria-label="الأسبوع التالي">›</button>
+    </div>
+
     <div class="days" id="days"></div>
-    <div class="rate">
-      <label>سرعة الصوت:
+
+    <div class="rate-row card">
+      <label>سرعة الصوت
         <select id="rate">
           <option value="0.75">بطيء</option>
           <option value="1" selected>عادي</option>
@@ -56,28 +61,63 @@
         </select>
       </label>
     </div>
+
+    <details class="howto card">
+      <summary>إزاي تستخدم الكتاب؟</summary>
+      <ul>
+        <li>اختار مدتك والخطة هتتقسم لوحدها: الجمل على الأيام والقواعد على الأسابيع.</li>
+        <li>دوس ▶ تسمع الجملة، ودوس 🎤 وقولها بنفسك وهيقولك صح أو غلط.</li>
+        <li>دوس على أي جملة علشان تعلّمها "خلصت" — التقدم بيتحفظ على جهازك.</li>
+        <li>الصوت والتصحيح أحسن على كروم، ومحتاجين نت.</li>
+      </ul>
+    </details>
   </section>
 
-  <!-- Search + Progress -->
-  <div class="controls">
-    <input type="search" id="search" placeholder="ابحث عن جملة بالإنجليزي أو بالعربي..." aria-label="بحث في الجمل">
-    <div class="row2"><span class="prog" id="prog"></span></div>
-  </div>
-  <div id="results"></div>
+  <!-- VIEW: Sentences -->
+  <section class="view view-sentences" id="view-sentences" data-view="sentences">
+    <div class="view-head">
+      <h1>الجمل</h1>
+      <p class="view-desc">6000 جملة مرتبة من الأسهل للأصعب. اسمع · انطق · علّم خلصت.</p>
+    </div>
 
-  <!-- Sentences -->
-  <h2 class="section-title">الجزء الأول · 6000 جملة من السهل للصعب</h2>
-  <div id="units"></div>
+    <div class="search-box">
+      <input type="search" id="search" placeholder="ابحث إنجليزي أو عربي..." aria-label="بحث في الجمل" autocomplete="off">
+    </div>
+    <div id="results"></div>
 
-  <!-- Grammar -->
-  <h2 class="section-title">الجزء التاني · الجرامر في 52 موضوع</h2>
-  <img class="secimg" src="grammar.jpg" alt="كراسة جرامر" loading="lazy">
-  <div id="grammar"></div>
+    <div id="units"></div>
+  </section>
 
-  <footer class="closing">
-    الجمل من قاعدة <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> المفتوحة (CC-BY)، مفلترة ومرتبة من الأسهل للأصعب.
-  </footer>
-</div>
+  <!-- VIEW: Grammar -->
+  <section class="view view-grammar" id="view-grammar" data-view="grammar">
+    <div class="view-head">
+      <h1>الجرامر</h1>
+      <p class="view-desc">52 موضوع · شرح + أمثلة بالصوت + تمرين. ساعة لكل موضوع تقريبًا.</p>
+    </div>
+    <div id="grammar"></div>
+  </section>
+
+</main>
+
+<!-- Bottom tabs -->
+<nav class="tabs" role="tablist">
+  <button type="button" class="tab is-active" data-tab="plan" role="tab" aria-selected="true">
+    <span class="tab-icon">📅</span>
+    <span class="tab-label">خطتي</span>
+  </button>
+  <button type="button" class="tab" data-tab="sentences" role="tab" aria-selected="false">
+    <span class="tab-icon">💬</span>
+    <span class="tab-label">الجمل</span>
+  </button>
+  <button type="button" class="tab" data-tab="grammar" role="tab" aria-selected="false">
+    <span class="tab-icon">📖</span>
+    <span class="tab-label">الجرامر</span>
+  </button>
+</nav>
+
+<footer class="foot">
+  الجمل من <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (CC-BY)
+</footer>
 
 <script src="data-sentences.js"></script>
 <script src="data-grammar.js"></script>

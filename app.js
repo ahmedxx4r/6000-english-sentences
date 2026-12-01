@@ -1,7 +1,24 @@
-/* كتاب الـ 6000 جملة — standalone site */
+/* كتاب الـ 6000 جملة — full redesign */
 'use strict';
 
 const UNIT_IMGS = ['unit-chat.jpg','unit-books.jpg','unit-globe.jpg','unit-rocket.jpg','unit-audio.jpg','unit-idea.jpg'];
+
+/* ---------- Tabs ---------- */
+function initTabs() {
+  const tabs = document.querySelectorAll('.tab');
+  const views = document.querySelectorAll('.view');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const name = tab.dataset.tab;
+      tabs.forEach(t => {
+        t.classList.toggle('is-active', t.dataset.tab === name);
+        t.setAttribute('aria-selected', t.dataset.tab === name ? 'true' : 'false');
+      });
+      views.forEach(v => v.classList.toggle('is-active', v.dataset.view === name));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
 
 /* ---------- صوت النطق ---------- */
 let voiceCache = null, voiceTried = false;
@@ -19,11 +36,12 @@ function speak(text) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-US';
   if (voiceCache) u.voice = voiceCache;
-  u.rate = parseFloat(document.getElementById('rate').value || '1');
+  const rateEl = document.getElementById('rate');
+  u.rate = parseFloat(rateEl ? rateEl.value : '1');
   speechSynthesis.speak(u);
 }
 
-/* ---------- إيموجي لكل جملة ---------- */
+/* ---------- إيموجي ---------- */
 const EMOJI_RULES = [
   [/\b(eat|food|apple|rice|bread|meat|fish|chicken|egg|cheese|cake|dinner|lunch|breakfast|restaurant|cook|hungry|pizza|sandwich|fruit|vegetable)\b/i, '🍽️'],
   [/\b(drink|water|coffee|tea|juice|milk|beer|wine|thirsty|cup|bottle)\b/i, '🥤'],
@@ -123,53 +141,84 @@ function startTalk(i, resEl, btn) {
   try { rec.start(); } catch (e) { done(); resEl.className = 'tres tres-err'; resEl.textContent = 'المتصفح ده مش بيدعم التعرف على الصوت. جرب كروم.'; }
 }
 
-/* ---------- التقدم (localStorage) ---------- */
+/* ---------- التقدم ---------- */
 let doneBits = '';
 try { doneBits = localStorage.getItem('progress.v1') || ''; } catch (e) {}
 const doneSet = new Set();
 for (let i = 0; i < doneBits.length; i++) if (doneBits[i] === '1') doneSet.add(i);
+
 function saveProgress() {
   const arr = [];
   for (let i = 0; i < S.length; i++) arr.push(doneSet.has(i) ? '1' : '0');
   try { localStorage.setItem('progress.v1', arr.join('')); } catch (e) {}
   updateProg();
 }
-function updateProg() { document.getElementById('prog').textContent = '🎯 خلصت ' + doneSet.size + ' من 6000'; }
 
-/* ---------- صف الجملة ---------- */
+function updateProg() {
+  const el = document.getElementById('prog');
+  if (el) el.textContent = doneSet.size + ' / 6000';
+}
+
+/* ---------- صف الجملة (بطاقة) ---------- */
 function sentenceRow(i) {
   const wrap = document.createElement('div');
   wrap.className = 'roww' + (doneSet.has(i) ? ' done' : '');
+
   const row = document.createElement('div');
   row.className = 'row';
-  row.innerHTML = '<span class="num">' + (i + 1) + '</span>' +
-    '<span class="emoji" aria-hidden="true">' + pickEmoji(S[i][0]) + '</span>';
-  const play = document.createElement('button');
-  play.type = 'button'; play.className = 'play'; play.setAttribute('aria-label', 'اسمع الجملة'); play.textContent = '▶';
-  play.onclick = (e) => { e.stopPropagation(); speak(S[i][0]); };
-  const talk = document.createElement('button');
-  talk.type = 'button'; talk.className = 'talk'; talk.setAttribute('aria-label', 'قول الجملة'); talk.textContent = '🎤';
+
+  const meta = document.createElement('div');
+  meta.className = 'row-meta';
+  meta.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="emoji" aria-hidden="true">' + pickEmoji(S[i][0]) + '</span>';
+
   const txt = document.createElement('div');
   txt.className = 'text';
   txt.innerHTML = '<div class="en" dir="ltr"></div><div class="ar"></div>';
   txt.querySelector('.en').textContent = S[i][0];
   txt.querySelector('.ar').textContent = S[i][1];
-  row.appendChild(play); row.appendChild(talk); row.appendChild(txt);
+
+  const actions = document.createElement('div');
+  actions.className = 'row-actions';
+
+  const play = document.createElement('button');
+  play.type = 'button'; play.className = 'play'; play.setAttribute('aria-label', 'اسمع الجملة'); play.textContent = '▶';
+  play.onclick = (e) => { e.stopPropagation(); speak(S[i][0]); };
+
+  const talk = document.createElement('button');
+  talk.type = 'button'; talk.className = 'talk'; talk.setAttribute('aria-label', 'قول الجملة'); talk.textContent = '🎤';
+
+  actions.appendChild(play);
+  actions.appendChild(talk);
+
+  row.appendChild(meta);
+  row.appendChild(txt);
+  row.appendChild(actions);
+
   const res = document.createElement('div');
   res.style.display = 'none';
-  talk.onclick = (e) => { e.stopPropagation(); res.style.display = ''; startTalk(i, res, talk); };
+
+  talk.onclick = (e) => {
+    e.stopPropagation();
+    res.style.display = '';
+    startTalk(i, res, talk);
+  };
+
   row.onclick = () => {
-    if (doneSet.has(i)) doneSet.delete(i); else doneSet.add(i);
+    if (doneSet.has(i)) doneSet.delete(i);
+    else doneSet.add(i);
     wrap.classList.toggle('done', doneSet.has(i));
     saveProgress();
   };
-  wrap.appendChild(row); wrap.appendChild(res);
+
+  wrap.appendChild(row);
+  wrap.appendChild(res);
   return wrap;
 }
 
 /* ---------- الوحدات ---------- */
 function buildUnits() {
   const host = document.getElementById('units');
+  if (!host) return;
   const count = Math.ceil(S.length / 100);
   for (let u = 0; u < count; u++) {
     const det = document.createElement('details');
@@ -177,7 +226,7 @@ function buildUnits() {
     const start = u * 100, end = Math.min(start + 100, S.length);
     const sum = document.createElement('summary');
     sum.innerHTML = '<img class="uthumb" src="' + UNIT_IMGS[u % UNIT_IMGS.length] + '" alt="">' +
-      '<span class="utitle">الوحدة ' + (u + 1) + '<small>جملة ' + (start + 1) + ' لـ ' + end + '</small></span>';
+      '<span class="utitle">الوحدة ' + (u + 1) + '<small>جملة ' + (start + 1) + ' – ' + end + '</small></span>';
     det.appendChild(sum);
     let built = false;
     det.addEventListener('toggle', () => {
@@ -196,8 +245,15 @@ function buildUnits() {
 function grammarBody(g) {
   const body = document.createElement('div');
   body.className = 'gbody';
-  const p = document.createElement('p'); p.textContent = g.e; body.appendChild(p);
-  const lab = document.createElement('p'); lab.className = 'glabel'; lab.textContent = 'أمثلة:'; body.appendChild(lab);
+  const p = document.createElement('p');
+  p.textContent = g.e;
+  body.appendChild(p);
+
+  const lab = document.createElement('p');
+  lab.className = 'glabel';
+  lab.textContent = 'أمثلة';
+  body.appendChild(lab);
+
   g.x.forEach(ex => {
     const d = document.createElement('div');
     d.className = 'gx';
@@ -209,29 +265,46 @@ function grammarBody(g) {
     t.innerHTML = '<div class="en" dir="ltr"></div><div class="ar"></div>';
     t.querySelector('.en').textContent = ex[0];
     t.querySelector('.ar').textContent = ex[1];
-    d.appendChild(b); d.appendChild(t);
+    d.appendChild(b);
+    d.appendChild(t);
     body.appendChild(d);
   });
+
   const quiz = document.createElement('div');
   quiz.className = 'quiz';
-  const qb = document.createElement('b'); qb.textContent = 'تمرين:'; quiz.appendChild(qb);
+  const qb = document.createElement('b');
+  qb.textContent = 'تمرين';
+  quiz.appendChild(qb);
   const ul = document.createElement('ul');
-  g.q.forEach(q => { const li = document.createElement('li'); li.textContent = q; ul.appendChild(li); });
+  g.q.forEach(q => {
+    const li = document.createElement('li');
+    li.textContent = q;
+    ul.appendChild(li);
+  });
   quiz.appendChild(ul);
   body.appendChild(quiz);
   return body;
 }
+
 function buildGrammar() {
   const host = document.getElementById('grammar');
+  if (!host) return;
   G.forEach(g => {
     const det = document.createElement('details');
     det.className = 'unit pg';
     const sum = document.createElement('summary');
-    const sp = document.createElement('span'); sp.className = 'gt'; sp.textContent = g.t;
+    const sp = document.createElement('span');
+    sp.className = 'gt';
+    sp.textContent = g.t;
     sum.appendChild(sp);
     det.appendChild(sum);
     let built = false;
-    det.addEventListener('toggle', () => { if (det.open && !built) { built = true; det.appendChild(grammarBody(g)); } });
+    det.addEventListener('toggle', () => {
+      if (det.open && !built) {
+        built = true;
+        det.appendChild(grammarBody(g));
+      }
+    });
     host.appendChild(det);
   });
 }
@@ -239,16 +312,22 @@ function buildGrammar() {
 /* ---------- الخطة ---------- */
 const PLAN_KEY = 'plan.v1';
 let months = 12;
-try { const v = parseInt(localStorage.getItem(PLAN_KEY) || '12', 10); if (v >= 1 && v <= 36) months = v; } catch (e) {}
+try {
+  const v = parseInt(localStorage.getItem(PLAN_KEY) || '12', 10);
+  if (v >= 1 && v <= 36) months = v;
+} catch (e) {}
 let curWeek = 1;
 
 function weeksFor(mo) { return Math.max(1, Math.round(mo * 13 / 3)); }
+
 function planFor(mo) {
   const weeks = weeksFor(mo);
   const studyDays = weeks * 6;
   const perDay = Math.ceil(S.length / studyDays);
   const weekTopics = Array.from({ length: weeks }, () => []);
-  for (let i = 0; i < G.length; i++) weekTopics[Math.min(weeks - 1, Math.floor(i * weeks / G.length))].push(i);
+  for (let i = 0; i < G.length; i++) {
+    weekTopics[Math.min(weeks - 1, Math.floor(i * weeks / G.length))].push(i);
+  }
   const topicDay = new Map();
   weekTopics.forEach(topics => {
     const tw = topics.length;
@@ -256,6 +335,7 @@ function planFor(mo) {
   });
   return { weeks, studyDays, perDay, weekTopics, topicDay };
 }
+
 function dayRange(gsd, perDay) {
   const start = (gsd - 1) * perDay;
   if (start >= S.length) return null;
@@ -265,72 +345,109 @@ function dayRange(gsd, perDay) {
 function renderPlan() {
   const plan = planFor(months);
   if (curWeek > plan.weeks) curWeek = plan.weeks;
+
   // chips
   const chips = document.getElementById('chips');
+  if (!chips) return;
   chips.innerHTML = '';
   [3, 6, 9, 12].forEach(m => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip' + (months === m ? ' chip-on' : ''); b.textContent = m + ' شهور';
+    b.type = 'button';
+    b.className = 'chip' + (months === m ? ' chip-on' : '');
+    b.textContent = m + ' شهور';
     b.onclick = () => setMonths(m);
     chips.appendChild(b);
   });
+
   const cust = document.createElement('span');
   cust.className = 'custom';
   const inp = document.createElement('input');
-  inp.type = 'number'; inp.min = '1'; inp.max = '36'; inp.placeholder = 'مخصص'; inp.setAttribute('aria-label', 'عدد شهور مخصص');
+  inp.type = 'number'; inp.min = '1'; inp.max = '36'; inp.placeholder = 'مخصص';
+  inp.setAttribute('aria-label', 'عدد شهور مخصص');
   const cb = document.createElement('button');
-  cb.type = 'button'; cb.className = 'chip' + (![3,6,9,12].includes(months) ? ' chip-on' : ''); cb.textContent = 'قسّم';
-  const apply = () => { const v = parseInt(inp.value, 10); if (v >= 1 && v <= 36) setMonths(v); };
+  cb.type = 'button';
+  cb.className = 'chip' + (![3,6,9,12].includes(months) ? ' chip-on' : '');
+  cb.textContent = 'قسّم';
+  const apply = () => {
+    const v = parseInt(inp.value, 10);
+    if (v >= 1 && v <= 36) setMonths(v);
+  };
   cb.onclick = apply;
   inp.onkeydown = (e) => { if (e.key === 'Enter') apply(); };
-  cust.appendChild(inp); cust.appendChild(cb);
+  cust.appendChild(inp);
+  cust.appendChild(cb);
   chips.appendChild(cust);
+
   // summary
   const sum = document.getElementById('plsum');
-  sum.innerHTML = '<span><b>' + plan.weeks + '</b> أسبوع</span>' +
-    '<span><b>' + plan.studyDays + '</b> يوم مذاكرة</span>' +
-    '<span><b>' + plan.perDay + '</b> جملة كل يوم</span>' +
-    '<span><b>' + (plan.weekTopics[0].length || 1) + '</b> قاعدة تقريباً كل أسبوع</span>';
+  if (sum) {
+    sum.innerHTML =
+      '<span><b>' + plan.weeks + '</b> أسبوع</span>' +
+      '<span><b>' + plan.studyDays + '</b> يوم مذاكرة</span>' +
+      '<span><b>' + plan.perDay + '</b> جملة / يوم</span>' +
+      '<span><b>' + (plan.weekTopics[0].length || 1) + '</b> قاعدة / أسبوع تقريباً</span>';
+  }
+
   // week select
   const sel = document.getElementById('wsel');
-  sel.innerHTML = '';
-  for (let w = 1; w <= plan.weeks; w++) {
-    const o = document.createElement('option');
-    o.value = String(w); o.textContent = 'الأسبوع ' + w;
-    sel.appendChild(o);
+  if (sel) {
+    sel.innerHTML = '';
+    for (let w = 1; w <= plan.weeks; w++) {
+      const o = document.createElement('option');
+      o.value = String(w);
+      o.textContent = 'الأسبوع ' + w;
+      sel.appendChild(o);
+    }
+    sel.value = String(curWeek);
   }
-  sel.value = String(curWeek);
-  document.getElementById('wprev').disabled = curWeek <= 1;
-  document.getElementById('wnext').disabled = curWeek >= plan.weeks;
+
+  const wprev = document.getElementById('wprev');
+  const wnext = document.getElementById('wnext');
+  if (wprev) wprev.disabled = curWeek <= 1;
+  if (wnext) wnext.disabled = curWeek >= plan.weeks;
+
   // days
   const days = document.getElementById('days');
+  if (!days) return;
   days.innerHTML = '';
-  const topicsThisWeek = plan.weekTopics[curWeek - 1];
+  const topicsThisWeek = plan.weekTopics[curWeek - 1] || [];
+
   for (let d = 0; d < 7; d++) {
     const card = document.createElement('div');
+
     if (d === 6) {
       card.className = 'day rest';
-      card.innerHTML = '<b>اليوم 7</b><span>راحة 🌴 راجع بس اللي فات لو حابب</span>';
+      card.innerHTML =
+        '<div class="day-head"><span class="day-num">اليوم 7</span><span class="day-tag">راحة</span></div>' +
+        '<p class="rest-msg">راجع اللي فات لو حابب · استريح</p>';
       days.appendChild(card);
       continue;
     }
+
     card.className = 'day';
     const gsd = (curWeek - 1) * 6 + d + 1;
     const range = dayRange(gsd, plan.perDay);
-    const b = document.createElement('b'); b.textContent = 'اليوم ' + (d + 1); card.appendChild(b);
+
+    const head = document.createElement('div');
+    head.className = 'day-head';
+    head.innerHTML = '<span class="day-num">اليوم ' + (d + 1) + '</span><span class="day-tag">مذاكرة</span>';
+    card.appendChild(head);
+
     if (range) {
       const det = document.createElement('details');
       det.className = 'dsents';
       const sm = document.createElement('summary');
       sm.className = 'dsent';
-      sm.innerHTML = '📝 الجمل ' + range[0] + ' لـ ' + range[1] + ' <small>(' + (range[1] - range[0] + 1) + ' جملة) - دوس هنا</small>';
+      sm.innerHTML = 'الجمل ' + range[0] + ' – ' + range[1] +
+        ' <small>(' + (range[1] - range[0] + 1) + ' جملة)</small>';
       det.appendChild(sm);
+
       let sBuilt = false;
       det.addEventListener('toggle', () => {
         if (det.open && !sBuilt) {
           sBuilt = true;
           const box = document.createElement('div');
-          box.className = 'unit';
+          box.className = 'day-sents';
           const frag = document.createDocumentFragment();
           for (let i = range[0] - 1; i < range[1]; i++) frag.appendChild(sentenceRow(i));
           box.appendChild(frag);
@@ -339,26 +456,36 @@ function renderPlan() {
       });
       card.appendChild(det);
     } else {
-      const s = document.createElement('span');
+      const s = document.createElement('p');
       s.className = 'dsent';
-      s.textContent = '📝 مراجعة عامة — خلصت الجمل';
+      s.style.margin = '0';
+      s.textContent = 'مراجعة عامة — خلصت الجمل';
       card.appendChild(s);
     }
+
     topicsThisWeek.filter(ti => plan.topicDay.get(ti) === d + 1).forEach(ti => {
       const det = document.createElement('details');
       det.className = 'dgram';
       const sm = document.createElement('summary');
-      sm.textContent = '📖 ' + G[ti].t;
+      sm.textContent = G[ti].t;
       det.appendChild(sm);
       let built = false;
-      det.addEventListener('toggle', () => { if (det.open && !built) { built = true; det.appendChild(grammarBody(G[ti])); } });
+      det.addEventListener('toggle', () => {
+        if (det.open && !built) {
+          built = true;
+          det.appendChild(grammarBody(G[ti]));
+        }
+      });
       card.appendChild(det);
     });
+
     days.appendChild(card);
   }
 }
+
 function setMonths(m) {
-  months = m; curWeek = 1;
+  months = m;
+  curWeek = 1;
   try { localStorage.setItem(PLAN_KEY, String(m)); } catch (e) {}
   renderPlan();
 }
@@ -367,6 +494,7 @@ function setMonths(m) {
 function buildSearch() {
   const inp = document.getElementById('search');
   const host = document.getElementById('results');
+  if (!inp || !host) return;
   let timer = null;
   inp.addEventListener('input', () => {
     clearTimeout(timer);
@@ -378,14 +506,15 @@ function buildSearch() {
       for (let i = 0; i < S.length && out.length < 50; i++) {
         if (S[i][0].toLowerCase().includes(v) || S[i][1].includes(v)) out.push(i);
       }
-      const h = document.createElement('h2');
-      h.className = 'section-title';
-      h.textContent = out.length ? 'نتايج البحث (' + out.length + ')' : 'مفيش نتايج.';
+      const h = document.createElement('div');
+      h.className = 'results-title';
+      h.textContent = out.length ? 'نتائج البحث (' + out.length + ')' : 'مفيش نتائج';
       host.appendChild(h);
-      const frag = document.createDocumentFragment();
-      out.forEach(i => frag.appendChild(sentenceRow(i)));
+      if (!out.length) return;
       const box = document.createElement('div');
       box.className = 'unit';
+      const frag = document.createDocumentFragment();
+      out.forEach(i => frag.appendChild(sentenceRow(i)));
       box.appendChild(frag);
       host.appendChild(box);
     }, 200);
@@ -393,10 +522,19 @@ function buildSearch() {
 }
 
 /* ---------- تشغيل ---------- */
-document.getElementById('wprev').onclick = () => { if (curWeek > 1) { curWeek--; renderPlan(); } };
-document.getElementById('wnext').onclick = () => { const p = planFor(months); if (curWeek < p.weeks) { curWeek++; renderPlan(); } };
-document.getElementById('wsel').onchange = (e) => { curWeek = parseInt(e.target.value, 10); renderPlan(); };
+document.getElementById('wprev').onclick = () => {
+  if (curWeek > 1) { curWeek--; renderPlan(); }
+};
+document.getElementById('wnext').onclick = () => {
+  const p = planFor(months);
+  if (curWeek < p.weeks) { curWeek++; renderPlan(); }
+};
+document.getElementById('wsel').onchange = (e) => {
+  curWeek = parseInt(e.target.value, 10);
+  renderPlan();
+};
 
+initTabs();
 buildUnits();
 buildGrammar();
 buildSearch();
